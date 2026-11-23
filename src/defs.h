@@ -48,18 +48,23 @@ enum Axes {
 
 #define PLAYER_FRICTION 10
 
+#define GAME_SETTINGS \
+    X(int, b_debug) \
+    X(int, b_limit_pitch) \
+    X(int, b_enable_pitch) \
+    X(int, b_limit_framerate) \
+    X(int, b_map_editor) \
+    X(double, mouse_sens) \
+    X(double, fov) \
+    X(int, face_place_idx) // map editor settings
+
 // settings
 typedef struct _GameSettings {
-    int b_debug;
-    int b_limit_pitch;
-    int b_enable_pitch;
-    int b_limit_framerate;
-    int b_map_editor;
-    double mouse_sens;
-    double fov;
+    #define X(type, name) type name;
 
-    // map editor settings
-    int face_place_idx;
+    GAME_SETTINGS
+
+    #undef X
 } GameSettings;
 
 #define GameSettings_SetDefault(X) X = (GameSettings){.b_debug = 1, .b_limit_pitch = 0, .b_enable_pitch = 1, .b_limit_framerate = 0, .mouse_sens = 0.00045, .fov = 60.0*DEG_TO_RAD};

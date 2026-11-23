@@ -1,5 +1,6 @@
 #include "console.h"
 #include "colors.h"
+#include "defs.h"
 #include <string.h>
 
 HashMap* consoleCommands;
@@ -90,16 +91,16 @@ static void command_clear(ConsoleArg arg, Console* console) {
     memset(console->log, 0, sizeof(console->log));
 }
 
-static void command_texset(ConsoleArg arg, Console* console) {
+static void command_settex(ConsoleArg arg, Console* console) {
     if (arg.argc != 3) {
-        Console_Println(console, "texset usage: \"texset <NAME> <INDEX>\"");
+        Console_Println(console, "settex usage: \"settex <NAME> <INDEX>\"");
         return;
     }
     char* endptr;
     long idx = strtol(arg.argv[2], &endptr, 10);
 
     if (endptr == arg.argv[2]) {
-        Console_Println(console, "texset usage: \"texset <NAME> <INDEX>\"");
+        Console_Println(console, "settex usage: \"settex <NAME> <INDEX>\"");
         return;
     }
 
@@ -108,9 +109,9 @@ static void command_texset(ConsoleArg arg, Console* console) {
     Map_initFaceTexData(&map);
 }
 
-static void command_idxset(ConsoleArg arg, Console* console) {
+static void command_setidx(ConsoleArg arg, Console* console) {
     if (arg.argc != 2) {
-        Console_Println(console, "idxset usage: \"idxset <INDEX>\"");
+        Console_Println(console, "setidx usage: \"setidx <INDEX>\"");
         return;
     }
 
@@ -141,16 +142,106 @@ static void command_loadmap(ConsoleArg arg, Console* console) {
     }
 
     Map_readFromFile(&map, arg.argv[1]);
+}
 
+static void command_setsetting(ConsoleArg arg, Console* console) {
+    if (arg.argc != 3) {
+        Console_Println(console, "setsetting usage: \"setsetting <SETITNG> <VALUE>\"");
+        return;
+    }
+
+    enum type {TYPE_int, TYPE_double};
     
+    struct entry {const char* name; void* var_ptr; enum type type;};
+
+    struct entry entries[] = {
+        #define X(t, n) (struct entry){.name = #n, .var_ptr = &game_settings.n, .type = TYPE_##t},
+
+        GAME_SETTINGS
+
+        #undef X
+    };
+
+    struct entry entry;
+    for (int i=0;i<sizeof(entries)/sizeof(struct entry);i++) {
+        if(strcmp(entries[i].name, arg.argv[1]) == 0) entry = entries[i];
+    }
+    if (entry.var_ptr == NULL) {
+        Console_Println(console, "could not find variable in game settings");
+        return;
+    }
+
+    switch(entry.type) {
+        case TYPE_int:
+            *(int*)entry.var_ptr = strtol(arg.argv[2], NULL, 10);
+            break;
+        case TYPE_double:
+            *(double*)entry.var_ptr = strtod(arg.argv[2], NULL);
+            break;
+        default:
+            Console_Println(console, "unknown variable type!");
+            break;
+    }
+}
+
+static void command_resetmap(ConsoleArg arg, Console* console) {
+    memset(&map.mapH, 0, sizeof(map.mapH));
+    memset(&map.mapV, 0, sizeof(map.mapV));
+    for (int i=0;i<sizeof(map.mapT)/sizeof(MapTileAttr);i++) {
+        map.mapT[i] = (MapTileAttr){.clng_type = 0, .flor_type = 0, .light_lvl = 255};
+    }
+}
+
+static void command_setallflor(ConsoleArg arg, Console* console) {
+    if (arg.argc != 2) {
+        Console_Println(console, "setallflor usage: setallflor <INDEX>");
+        return;
+    }
+
+    long l = strtol(arg.argv[1], NULL, 10);
+
+    for (int i=0;i<sizeof(map.mapT)/sizeof(MapTileAttr);i++) {
+        map.mapT[i].flor_type = l;
+    }
+}
+static void command_setallclng(ConsoleArg arg, Console* console) {
+    if (arg.argc != 2) {
+        Console_Println(console, "setallclng usage: setallclng <INDEX>");
+        return;
+    }
+
+    long l = strtol(arg.argv[1], NULL, 10);
+
+    for (int i=0;i<sizeof(map.mapT)/sizeof(MapTileAttr);i++) {
+        map.mapT[i].clng_type = l;
+    }
+}
+static void command_setalllght(ConsoleArg arg, Console* console) {
+    if (arg.argc != 2) {
+        Console_Println(console, "setalllght usage: setalllght <INDEX>");
+        return;
+    }
+
+    long l = strtol(arg.argv[1], NULL, 10);
+
+    for (int i=0;i<sizeof(map.mapT)/sizeof(MapTileAttr);i++) {
+        map.mapT[i].light_lvl = l;
+    }
 }
 
 void ConsoleCommands_Init() {
     consoleCommands = HashMap_init();
 
     HashMap_set(consoleCommands, "clear", command_clear, sizeof(command_clear));
-    HashMap_set(consoleCommands, "texset", command_texset, sizeof(command_texset));
-    HashMap_set(consoleCommands, "idxset", command_idxset, sizeof(command_idxset));
+    HashMap_set(consoleCommands, "settex", command_settex, sizeof(command_settex));
+    HashMap_set(consoleCommands, "setidx", command_setidx, sizeof(command_setidx));
     HashMap_set(consoleCommands, "savemap", command_savemap, sizeof(command_savemap));
     HashMap_set(consoleCommands, "loadmap", command_loadmap, sizeof(command_loadmap));
+    HashMap_set(consoleCommands, "resetmap", command_resetmap, sizeof(command_resetmap));
+    
+    HashMap_set(consoleCommands, "setsetting", command_setsetting, sizeof(command_setsetting));
+
+    HashMap_set(consoleCommands, "setallflor", command_setallflor, sizeof(command_setallflor));
+    HashMap_set(consoleCommands, "setallclng", command_setallclng, sizeof(command_setallclng));
+    HashMap_set(consoleCommands, "setalllght", command_setalllght, sizeof(command_setalllght));
 }

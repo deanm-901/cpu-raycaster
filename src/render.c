@@ -203,7 +203,8 @@ void renderStrip(App* app, RayData* data, Player* player, Map* map, int posX, fl
 
     if (data->idx == 0) return;
 
-    float mult = (float)map->mapT[coordToIndex(data->hit_tile[X], data->hit_tile[Y], MAP_MAX_X)].light_lvl/255.0;
+    float mult = (float)map->mapT[coordToIndex(data->hit_tile[X], data->hit_tile[Y], MAP_MAX_X)].light_lvl/(255.0);
+    mult *= (data->side==VERTICAL)?1.0:0.8;
     mult *= getFogSubtraction(dist)*FOG_SUB_AMM+1;
 
     const ImageData* img = map->face_tex_data[data->idx];

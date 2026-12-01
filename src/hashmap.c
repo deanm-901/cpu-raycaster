@@ -145,3 +145,33 @@ HashMapItem* HashMap_get(HashMap* m, const char* key) {
 
     return NULL;
 }
+// TODO: FIX THIS!!
+void HashMap_listKeys(HashMap* m, char* output) {
+    char out[32][16];
+    HashMapItem* item = &m->item_arr[0];
+
+    HashMapItem* valid_items[128];
+    int valid_amm = 0; 
+
+    for (int i=0;i<HASHMAP_ITEMARR_SIZE;i++) {
+        item = &m->item_arr[i];
+        if (item->key != NULL)
+            valid_items[valid_amm++] = item;
+    }
+
+    for (int i=0;i<m->collision_arr_size;i++) {
+        item = &m->collision_arr[i];
+        if (item->key != NULL)
+            valid_items[valid_amm++] = item;
+    }
+
+    for (int i=0;i<valid_amm;i++) {
+        char cat[16];
+        strncpy(cat, valid_items[i]->key, 16);
+        strncat(cat, "\n", 16);
+
+        strncat(out, cat, 256);
+    }
+
+    memcpy(output, out, 256*sizeof(char));
+}

@@ -2,6 +2,7 @@
 #include "colors.h"
 #include "defs.h"
 #include <string.h>
+#include "actor-funcs/actor-basic.h"
 
 HashMap* consoleCommands;
 
@@ -229,6 +230,32 @@ static void command_setalllght(ConsoleArg arg, Console* console) {
     }
 }
 
+static void command_spawnact(ConsoleArg arg, Console* console) {
+    InitBasicActor(&map);
+}
+
+static void command_spawnimg(ConsoleArg arg, Console* console) {
+    if (arg.argc != 5) {
+        Console_Println(console, "spawnimg usage: spawnimg <IMG NAME> <X POS> <Y POS> <SIZE>");
+        return;
+    }
+    char img_name[MAX_SPRITE_IMG_KEY_CHAR];
+    float pos[2] = {
+        strtof(arg.argv[2], NULL),
+        strtof(arg.argv[3], NULL),
+    };
+
+    strncpy(img_name, arg.argv[1], MAX_SPRITE_IMG_KEY_CHAR);
+
+    Map_addBasicSprite(&map, img_name, 1, strtof(arg.argv[4], NULL), 0, pos);
+}
+
+static void command_help(ConsoleArg arg, Console* console) {
+    char list[32][16];
+
+    HashMap_listKeys(consoleCommands, list);
+}
+
 void ConsoleCommands_Init() {
     consoleCommands = HashMap_init();
 
@@ -244,4 +271,7 @@ void ConsoleCommands_Init() {
     HashMap_set(consoleCommands, "setallflor", command_setallflor, sizeof(command_setallflor));
     HashMap_set(consoleCommands, "setallclng", command_setallclng, sizeof(command_setallclng));
     HashMap_set(consoleCommands, "setalllght", command_setalllght, sizeof(command_setalllght));
+
+    HashMap_set(consoleCommands, "spawnact", command_spawnact, sizeof(command_spawnact));
+    HashMap_set(consoleCommands, "spawnimg", command_spawnimg, sizeof(command_spawnimg));
 }

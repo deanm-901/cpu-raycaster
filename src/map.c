@@ -203,3 +203,18 @@ void Map_readFromFile(Map* map, const char* name) {
 
     free(data);
 }
+
+void Map_addBasicSprite(Map* map, char img_key[MAX_SPRITE_IMG_KEY_CHAR], int img_amm, float size, float a, float pos[2]) {
+    SpriteAttr sprite = {
+        .a = a,
+        .size = size,
+        .pos[X] = pos[X],
+        .pos[Y] = pos[Y],
+        .rotation_imgs = (SpriteImageList){
+            .img_amm = img_amm,
+        }
+    };
+    memcpy(sprite.rotation_imgs.img_keys, img_key, MAX_SPRITE_IMG_KEY_CHAR*sizeof(char));
+
+    Map_addSprite(map, sprite);
+}

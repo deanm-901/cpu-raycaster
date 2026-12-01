@@ -39,5 +39,5 @@ HashMap* HashMap_init();
 void HashMap_free(HashMap* m);
 int  HashMap_set(HashMap* m, const char* key, void* value, size_t value_size);
 HashMapItem* HashMap_get(HashMap* m, const char* key);
-
+void HashMap_listKeys(HashMap* m, char* output);
 #endif

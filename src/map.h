@@ -122,4 +122,6 @@ void SpriteImageList_init(SpriteImageList* list);
 void Map_writeToFile(Map* map, const char* name);
 void Map_readFromFile(Map* map, const char* name);
 
+void Map_addBasicSprite(Map* map, char img_key[MAX_SPRITE_IMG_KEY_CHAR], int img_amm, float size, float a, float pos[2]);
+
 #endif

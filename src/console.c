@@ -9,6 +9,12 @@ HashMap* consoleCommands;
 extern Map map;
 extern GameSettings game_settings;
 
+typedef struct {
+    size_t i;
+    char cmds[32][32];
+} CommandList;
+CommandList command_list;
+
 void Console_Println(Console* console, const char* str) {
     memcpy(console->log[console->log_amm++], str, CONSOLE_STRING_COMMAND_MAX_CHAR);
 
@@ -251,27 +257,53 @@ static void command_spawnimg(ConsoleArg arg, Console* console) {
 }
 
 static void command_help(ConsoleArg arg, Console* console) {
-    char list[32][16];
+    for(int i=0;i<command_list.i;i++) {
+        Console_Println(console, command_list.cmds[i]);
+    }
+}
 
-    HashMap_listKeys(consoleCommands, list);
+static inline void CommandList_add(const char* cmd) {
+    strncpy(command_list.cmds[command_list.i++], cmd, 32);
 }
 
 void ConsoleCommands_Init() {
     consoleCommands = HashMap_init();
 
     HashMap_set(consoleCommands, "clear", command_clear, sizeof(command_clear));
+    CommandList_add("clear");
+
     HashMap_set(consoleCommands, "settex", command_settex, sizeof(command_settex));
+    CommandList_add("settex");
+    
     HashMap_set(consoleCommands, "setidx", command_setidx, sizeof(command_setidx));
+    CommandList_add("setidx");
+    
     HashMap_set(consoleCommands, "savemap", command_savemap, sizeof(command_savemap));
+    CommandList_add("savemap");
+    
     HashMap_set(consoleCommands, "loadmap", command_loadmap, sizeof(command_loadmap));
+    CommandList_add("loadmap");
+    
     HashMap_set(consoleCommands, "resetmap", command_resetmap, sizeof(command_resetmap));
+    CommandList_add("resetmap");
     
     HashMap_set(consoleCommands, "setsetting", command_setsetting, sizeof(command_setsetting));
-
+    CommandList_add("setsetting");
+    
     HashMap_set(consoleCommands, "setallflor", command_setallflor, sizeof(command_setallflor));
+    CommandList_add("setallflor");
+    
     HashMap_set(consoleCommands, "setallclng", command_setallclng, sizeof(command_setallclng));
+    CommandList_add("setallclng");
+    
     HashMap_set(consoleCommands, "setalllght", command_setalllght, sizeof(command_setalllght));
-
+    CommandList_add("setalllght");
+    
     HashMap_set(consoleCommands, "spawnact", command_spawnact, sizeof(command_spawnact));
+    CommandList_add("spawnact");
+    
     HashMap_set(consoleCommands, "spawnimg", command_spawnimg, sizeof(command_spawnimg));
+    CommandList_add("spawnimg");
+
+    HashMap_set(consoleCommands, "help", command_help, sizeof(command_help));
 }

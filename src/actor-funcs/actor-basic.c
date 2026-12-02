@@ -27,8 +27,8 @@ static void func_FrameBasic(ActorAttr *attr) {
 
     float speed = *((float*)attr->data[speedData]);
 
-    // attr->pos[X] += dx*i_dh * dt * speed;
-    // attr->pos[Y] += dy*i_dh * dt * speed;
+    attr->pos[X] += dx*i_dh * dt * speed;
+    attr->pos[Y] += dy*i_dh * dt * speed;
 }
 
 static void func_DestroyBasic(ActorAttr *attr) {

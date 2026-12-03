@@ -99,8 +99,6 @@ void Map_free(Map* map) {
     for (int i=0;i<map->actors_amm;i++) {
         (*map->actors[i].Func_Destroy)(&map->actors[i].attr);
     }
-
-    free(map->sky_texture);
 }
 
 static MapSaveData Map_getSaveData(Map* map) {
@@ -127,13 +125,9 @@ static MapSaveData Map_getSaveData(Map* map) {
 }
 
 static void Map_setFromSaveData(Map* map, MapSaveData* data) {
-    map->sky_texture = malloc(sizeof(data->sky_texture));
+    memcpy(map->sky_texture, data->sky_texture, sizeof(data->sky_texture));
 
-    if (map->sky_texture != NULL) {
-        memcpy(map->sky_texture, data->sky_texture, sizeof(data->sky_texture));
-
-        map->sky_texture[sizeof(data->sky_texture)-1] = '\0';
-    }
+    map->sky_texture[sizeof(data->sky_texture)-1] = '\0';
 
     memcpy(map->face_tex_idx, data->face_tex_idx, sizeof(map->face_tex_idx));
 

@@ -225,7 +225,7 @@ static void command_setallclng(ConsoleArg arg, Console* console) {
 }
 static void command_setalllght(ConsoleArg arg, Console* console) {
     if (arg.argc != 2) {
-        Console_Println(console, "setalllght usage: setalllght <INDEX>");
+        Console_Println(console, "setalllght usage: setalllght <INT 0-255>");
         return;
     }
 
@@ -262,48 +262,38 @@ static void command_help(ConsoleArg arg, Console* console) {
     }
 }
 
+static void command_setsky(ConsoleArg arg, Console* console) {
+    if (arg.argc != 2) {
+        Console_Println(console, "setsky usage: setsky <IMG NAME>");
+        return;
+    }
+
+    memcpy(map.sky_texture, arg.argv[1], sizeof(map.sky_texture));
+}
+
 static inline void CommandList_add(const char* cmd) {
     strncpy(command_list.cmds[command_list.i++], cmd, 32);
+}
+
+static void setCommand(const char* name, void (*func)(ConsoleArg,Console*) ) {
+    HashMap_set(consoleCommands, name, func, sizeof(func));
+    CommandList_add(name);
 }
 
 void ConsoleCommands_Init() {
     consoleCommands = HashMap_init();
 
-    HashMap_set(consoleCommands, "clear", command_clear, sizeof(command_clear));
-    CommandList_add("clear");
-
-    HashMap_set(consoleCommands, "settex", command_settex, sizeof(command_settex));
-    CommandList_add("settex");
-    
-    HashMap_set(consoleCommands, "setidx", command_setidx, sizeof(command_setidx));
-    CommandList_add("setidx");
-    
-    HashMap_set(consoleCommands, "savemap", command_savemap, sizeof(command_savemap));
-    CommandList_add("savemap");
-    
-    HashMap_set(consoleCommands, "loadmap", command_loadmap, sizeof(command_loadmap));
-    CommandList_add("loadmap");
-    
-    HashMap_set(consoleCommands, "resetmap", command_resetmap, sizeof(command_resetmap));
-    CommandList_add("resetmap");
-    
-    HashMap_set(consoleCommands, "setsetting", command_setsetting, sizeof(command_setsetting));
-    CommandList_add("setsetting");
-    
-    HashMap_set(consoleCommands, "setallflor", command_setallflor, sizeof(command_setallflor));
-    CommandList_add("setallflor");
-    
-    HashMap_set(consoleCommands, "setallclng", command_setallclng, sizeof(command_setallclng));
-    CommandList_add("setallclng");
-    
-    HashMap_set(consoleCommands, "setalllght", command_setalllght, sizeof(command_setalllght));
-    CommandList_add("setalllght");
-    
-    HashMap_set(consoleCommands, "spawnact", command_spawnact, sizeof(command_spawnact));
-    CommandList_add("spawnact");
-    
-    HashMap_set(consoleCommands, "spawnimg", command_spawnimg, sizeof(command_spawnimg));
-    CommandList_add("spawnimg");
-
-    HashMap_set(consoleCommands, "help", command_help, sizeof(command_help));
+    setCommand("help", command_help);
+    setCommand("settex", command_settex);
+    setCommand("setidx", command_setidx);
+    setCommand("savemap", command_savemap);
+    setCommand("loadmap", command_loadmap);
+    setCommand("resetmap", command_resetmap);
+    setCommand("setsetting", command_setsetting);
+    setCommand("setallflor", command_setallflor);
+    setCommand("setallclng", command_setallclng);
+    setCommand("setalllght", command_setalllght);
+    setCommand("spawnact", command_spawnact);
+    setCommand("spawnimg", command_spawnimg);
+    setCommand("setsky", command_setsky);
 }

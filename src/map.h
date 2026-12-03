@@ -70,7 +70,7 @@ typedef struct _Actor {
 
 typedef struct _Map {
     // texture data
-    char* sky_texture;
+    char sky_texture[32];
     char face_tex_idx[MAP_MAX_FACETEX][MAP_MAX_FACETEX_CHAR];
     ImageData* face_tex_data[MAP_MAX_FACETEX];
 

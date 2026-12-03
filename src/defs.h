@@ -67,7 +67,7 @@ typedef struct _GameSettings {
     #undef X
 } GameSettings;
 
-#define GameSettings_SetDefault(X) X = (GameSettings){.b_debug = 1, .b_limit_pitch = 0, .b_enable_pitch = 1, .b_limit_framerate = 0, .mouse_sens = 0.00045, .fov = 60.0*DEG_TO_RAD};
+#define GameSettings_SetDefault(X) X = (GameSettings){.b_debug = 1, .b_limit_pitch = 0, .b_enable_pitch = 1, .b_limit_framerate = 0, .mouse_sens = 0.0007, .fov = 60.0*DEG_TO_RAD};
 
 int coordToIndex(int x, int y, int width);
 void indexToCoord(int index, int width, int* x, int* y);

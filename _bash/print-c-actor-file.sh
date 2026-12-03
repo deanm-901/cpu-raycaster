@@ -6,15 +6,15 @@ cat <<'EOF'
 #include "../player.h"
 #include "../defs.h"
 
-static void Init() {
+static void Init(ActorAttr *attr) {
     // Fires when actor is initialized
 }
 
-static void Frame() {
+static void Frame(ActorAttr *attr) {
     // Fires every frame
 }
 
-static void Destroy() {
+static void Destroy(ActorAttr *attr) {
     // Fires when actor is destroyed
 }
 
@@ -43,9 +43,9 @@ cat <<'EOF'
     };
 
     Actor actor = {
-        .Func_Frame = &Frame,
-        .Func_Init = &Init,
-        .Func_Destroy = &Destroy,
+        .Func_Frame = Frame,
+        .Func_Init = Init,
+        .Func_Destroy = Destroy,
         .attr = actor_attr,
     };
 

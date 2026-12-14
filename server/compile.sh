@@ -1,0 +1,1 @@
+javac -cp "src;lib/*" src/ServerHost.java
